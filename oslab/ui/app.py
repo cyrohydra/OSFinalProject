@@ -3,6 +3,11 @@
 Run with: streamlit run oslab/ui/app.py
 """
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
 import streamlit as st
 
 from oslab.disk.ui import show as show_disk
