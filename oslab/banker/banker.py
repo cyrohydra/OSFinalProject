@@ -7,6 +7,43 @@ Terms used below:
   remaining_need        maximum_demand - allocation (what a process may still request)
 """
 
+def _is_count(value):
+    """True for a whole number that is zero or more (bool is not accepted)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _check_vector(name, vector, length):
+    if not isinstance(vector, (list, tuple)) or len(vector) != length:
+        raise ValueError(f"{name} must be a list of {length} numbers, got {vector}")
+    if not all(_is_count(units) for units in vector):
+        raise ValueError(f"{name} must contain only whole numbers of 0 or more, got {vector}")
+
+
+def validate_state(available_resources, allocation, maximum_demand):
+    """Raise ValueError if the system state is malformed."""
+    if not isinstance(available_resources, (list, tuple)) or not available_resources:
+        raise ValueError("available must be a non-empty list")
+    resource_count = len(available_resources)
+    _check_vector("available", available_resources, resource_count)
+    for name, matrix in (("allocation", allocation), ("max", maximum_demand)):
+        if not isinstance(matrix, (list, tuple)) or not matrix:
+            raise ValueError(f"{name} must be a non-empty list of rows")
+    if len(allocation) != len(maximum_demand):
+        raise ValueError(f"allocation has {len(allocation)} rows but max has {len(maximum_demand)}")
+    for p, (held, most) in enumerate(zip(allocation, maximum_demand)):
+        _check_vector(f"allocation row P{p}", held, resource_count)
+        _check_vector(f"max row P{p}", most, resource_count)
+        if any(h > m for h, m in zip(held, most)):
+            raise ValueError(f"P{p} holds {list(held)}, which exceeds its max {list(most)}")
+
+
+def validate_request(process_id, requested, process_count, resource_count):
+    """Raise ValueError for an unknown process or a malformed request vector."""
+    if not _is_count(process_id) or process_id >= process_count:
+        raise ValueError(f"process must be between 0 and {process_count - 1}, got {process_id}")
+    _check_vector("request", requested, resource_count)
+
+
 def need_matrix(maximum_demand, allocation):
   """remaining_need[p][r] = maximum_demand[p][r] - allocation[p][r]"""
   return [
@@ -28,6 +65,7 @@ def is_safe(available_resources, allocation, maximum_demand):
         safe_sequence is a list of process indexes in the order they can finish.
         trace is a list of the state of free_resources after each process finishes.
     """
+    validate_state(available_resources, allocation, maximum_demand)
     process_count = len(allocation)
     resource_count = len(available_resources)
     remaining_need = need_matrix(maximum_demand, allocation)
@@ -71,7 +109,9 @@ def is_safe(available_resources, allocation, maximum_demand):
 # Banker's Algorithm: request granting 
 def request_resources(process_id, requested, available_resources, allocation, maximum_demand):
     """Decide whether process `process_id` may be granted the `requested` units now."""
+    validate_state(available_resources, allocation, maximum_demand)
     resource_count = len(available_resources)
+    validate_request(process_id, requested, len(allocation), resource_count)
     remaining_need = need_matrix(maximum_demand, allocation)
     summary = {"process": process_id, "request": list(requested)}
 

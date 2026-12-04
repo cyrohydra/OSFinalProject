@@ -1,4 +1,8 @@
 import json
+import subprocess
+import sys
+
+import pytest
 
 from oslab.banker.banker import is_safe, request_resources
 
@@ -44,3 +48,38 @@ def test_data_files_match_the_two_required_cases():
         decision = request_resources(request["process"], request["amount"], case["available"],
                                      case["allocation"], case["max"])
         assert decision["granted"] is should_be_granted
+
+
+@pytest.mark.parametrize("process_id, requested", [
+    (9, [1, 0, 0]), (-1, [1, 0, 0]), (1, [1]), (1, [1, 0, 0, 0]),
+    (1, [-1, 0, 0]), (1, [0.5, 0, 0]),
+])
+def test_bad_request_is_rejected(process_id, requested):
+    with pytest.raises(ValueError):
+        request_resources(process_id, requested, AVAILABLE, ALLOCATION, MAXIMUM_DEMAND)
+
+
+@pytest.mark.parametrize("available, allocation, maximum", [
+    ([], [[0]], [[1]]),
+    ([1], [], []),
+    ([-1], [[0]], [[1]]),
+    ([1], [[2]], [[1]]),
+    ([1], [[0]], [[1], [1]]),
+    ([1, 1], [[0]], [[1, 1]]),
+])
+def test_bad_state_is_rejected(available, allocation, maximum):
+    with pytest.raises(ValueError):
+        is_safe(available, allocation, maximum)
+
+
+@pytest.mark.parametrize("extra", [
+    ["--process", "1"], ["--request", "1", "0", "0"],
+    ["--process", "9", "--request", "1", "0", "0"],
+    ["--process", "1", "--request", "-1", "0", "0"],
+])
+def test_cli_reports_bad_input_without_traceback(extra):
+    result = subprocess.run(
+        [sys.executable, "cli.py", "banker", "--data", "data/banker/safe_request.json", *extra],
+        capture_output=True, text=True)
+    assert result.returncode == 1
+    assert result.stderr.startswith("error:")

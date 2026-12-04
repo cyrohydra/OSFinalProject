@@ -1,8 +1,8 @@
 """CLI hook for the banker module (called from the top-level cli.py)."""
 
 import json
- 
-from .banker import is_safe, need_matrix, request_resources
+
+from .banker import is_safe, need_matrix, request_resources, validate_request, validate_state
 
 def register(subparsers):
     parser = subparsers.add_parser(
@@ -21,12 +21,35 @@ def _print_table(title, matrix, resource_labels):
         print(f"P{process_index:<3} " + " ".join(f"{units:>3}" for units in row))
 
 
-def run(args):
+def load(args):
+    """Read and validate the data file and the request; raise ValueError if bad."""
+    if (args.process is None) != (args.request is None):
+        raise ValueError("--process and --request must be given together")
     with open(args.data) as data_file:
         system_state = json.load(data_file)
-    available_resources = system_state["available"]
-    allocation = system_state["allocation"]
-    maximum_demand = system_state["max"]
+    try:
+        available_resources = system_state["available"]
+        allocation = system_state["allocation"]
+        maximum_demand = system_state["max"]
+        validate_state(available_resources, allocation, maximum_demand)
+        if args.process is not None:
+            request = (args.process, args.request)
+        elif system_state.get("request") is not None:
+            request = (system_state["request"]["process"], system_state["request"]["amount"])
+        else:
+            request = None
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"data file is missing or has a malformed field: {error}") from error
+    if request:
+        validate_request(*request, len(allocation), len(available_resources))
+    return available_resources, allocation, maximum_demand, request
+
+
+def run(args):
+    try:
+        available_resources, allocation, maximum_demand, request = load(args)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"error: {error}")
     resource_labels = [chr(ord("A") + index) for index in range(len(available_resources))]
 
     _print_table("Allocation", allocation, resource_labels)
@@ -43,13 +66,8 @@ def run(args):
     if safety_check["safe"]:
         print("  Safe sequence:", " -> ".join(f"P{index}" for index in safety_check["sequence"]))
 
-    # The request comes from the data file unless --process/--request override it.
-    request_in_file = system_state.get("request")
-    process_id, requested = ((request_in_file["process"], request_in_file["amount"])
-                             if request_in_file else (None, None))
-    if args.process is not None and args.request:
-        process_id, requested = args.process, args.request
-    if process_id is not None:
+    if request:
+        process_id, requested = request
         print(f"\nRequest: P{process_id} asks for {requested}")
         decision = request_resources(process_id, requested, available_resources,
                                      allocation, maximum_demand)

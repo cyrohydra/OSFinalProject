@@ -17,8 +17,8 @@ streamlit run oslab/ui/app.py
 python -m pytest
 ```
 
-The shared Streamlit app includes the page-replacement and disk-scheduling
-visualizations. The disk page can also be run on its own:
+The shared Streamlit app includes the page-replacement, disk-scheduling and
+Banker's visualizations. The disk page can also be run on its own:
 ```
 streamlit run oslab/disk/ui.py
 ```
@@ -29,6 +29,14 @@ Run the comparison experiment to print results for the textbook, worst-case,
 and starvation workloads and generate four figures under `experiments/figures/`:
 ```
 python experiments/exp4_disk_compare.py
+```
+
+## Banker's algorithm
+```
+python cli.py banker --data data/banker/safe_request.json
+python cli.py banker --data data/banker/safe_request.json --process 4 --request 3 3 0
+streamlit run oslab/banker/ui.py
+python experiments/exp6_banker_safety.py
 ```
 
 ## Layout

@@ -1,4 +1,4 @@
-"""Shared Streamlit app for the available paging and disk visualizations.
+"""Shared Streamlit app for the available paging, disk and Banker's visualizations.
 
 Run with: streamlit run oslab/ui/app.py
 """
@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 import streamlit as st
 
+from oslab.banker.ui import show as show_banker
 from oslab.disk.ui import show as show_disk
 from oslab.paging.ui import show as show_paging
 
@@ -19,11 +20,13 @@ def main():
     st.title("OS Algorithms Lab")
     st.caption("Interactive visualizations for operating-system algorithms.")
 
-    paging_tab, disk_tab = st.tabs(["Page Replacement", "Disk Scheduling"])
+    paging_tab, disk_tab, banker_tab = st.tabs(["Page Replacement", "Disk Scheduling", "Banker's"])
     with paging_tab:
         show_paging()
     with disk_tab:
         show_disk()
+    with banker_tab:
+        show_banker()
 
     st.caption("Other modules are available from the command line: python cli.py --help")
 
