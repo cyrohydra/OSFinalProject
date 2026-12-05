@@ -17,11 +17,25 @@ streamlit run oslab/ui/app.py
 python -m pytest
 ```
 
-The shared Streamlit app includes the page-replacement, disk-scheduling and
-Banker's visualizations. The disk page can also be run on its own:
+The shared Streamlit app includes the page-replacement, memory-allocation,
+disk-scheduling and Banker's visualizations. The disk page can also be run on its own:
 ```
 streamlit run oslab/disk/ui.py
 ```
+
+## Memory allocation
+```
+python cli.py memory --data data/memory/textbook.json
+python cli.py memory --data data/memory/workload.json --algo best
+python cli.py memory --data data/memory/workload.json --unit 64 --summary
+streamlit run oslab/memory/ui.py
+python experiments/exp5_memory_fragmentation.py
+```
+A data file holds `events` (`alloc`/`free`) plus either `size` (one empty memory)
+or `holes` (preset hole sizes, kept apart by 1-unit reserved blocks), and an
+optional allocation `unit`. Fragmentation definitions are in
+`oslab/memory/fragmentation.py`; results are discussed in
+`experiments/exp5_analysis.md`.
 
 ## Disk scheduling experiment
 
