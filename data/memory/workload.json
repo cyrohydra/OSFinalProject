@@ -1,0 +1,19 @@
+{
+  "description": "Allocations and frees showing splitting, coalescing and an external-fragmentation failure",
+  "size": 1024,
+  "unit": 16,
+  "events": [
+    {"op": "alloc", "id": "A", "size": 200},
+    {"op": "alloc", "id": "B", "size": 120},
+    {"op": "alloc", "id": "C", "size": 300},
+    {"op": "alloc", "id": "D", "size": 100},
+    {"op": "free", "id": "A"},
+    {"op": "free", "id": "C"},
+    {"op": "alloc", "id": "E", "size": 90},
+    {"op": "alloc", "id": "F", "size": 400},
+    {"op": "free", "id": "B"},
+    {"op": "alloc", "id": "G", "size": 280},
+    {"op": "free", "id": "D"},
+    {"op": "free", "id": "E"}
+  ]
+}

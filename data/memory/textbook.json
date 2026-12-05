@@ -1,0 +1,10 @@
+{
+  "description": "Silberschatz exercise: holes 100, 500, 200, 300, 600; requests 212, 417, 112, 426",
+  "holes": [100, 500, 200, 300, 600],
+  "events": [
+    {"op": "alloc", "id": "P1", "size": 212},
+    {"op": "alloc", "id": "P2", "size": 417},
+    {"op": "alloc", "id": "P3", "size": 112},
+    {"op": "alloc", "id": "P4", "size": 426}
+  ]
+}
