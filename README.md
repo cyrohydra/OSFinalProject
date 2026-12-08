@@ -2,7 +2,7 @@
 
 A Python simulator for the classic operating systems algorithms: page replacement, contiguous memory allocation, disk scheduling, Banker's algorithm, synchronization and CPU scheduling. Final project for Operating Systems at WCSU.
 
-Each algorithm can be run from one command line entry point (`cli.py`), and four of the modules also have interactive pages in a Streamlit app.
+Each algorithm can be run from one command line entry point (`cli.py`), and five of the modules also have interactive pages in a Streamlit app.
 
 ## Status
 
@@ -13,9 +13,9 @@ Each algorithm can be run from one command line entry point (`cli.py`), and four
 | Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK | yes | yes | yes | exp4 |
 | Banker's algorithm | safety check, request granting | yes | yes | yes | exp6 |
 | Synchronization | Dining Philosophers (Producer-Consumer not started) | standalone script only | no | Dining Philosophers only | none |
-| CPU scheduling | not started (FCFS, SJF, Priority, RR, MLFQ planned) | no | no | no | exp1, exp2 planned |
+| CPU scheduling | FCFS, SJF (NP/P), Priority (NP/P), RR, MLFQ | yes | yes | yes | exp1, exp2 |
 
-All 99 current tests pass.
+All 160 current tests pass.
 
 ## Setup
 
@@ -32,11 +32,26 @@ pip install -r requirements.txt  # pytest, matplotlib, streamlit
 ```
 python cli.py --help             # list the subcommands
 python cli.py <module> --help    # options for one module
-streamlit run oslab/ui/app.py    # Streamlit app with paging, memory, disk and Banker's tabs
+streamlit run oslab/ui/app.py    # Streamlit app with scheduling, paging, memory, disk and Banker's tabs
 python -m pytest                 # run the tests
 ```
 
 Each module's Streamlit page can also run by itself, for example `streamlit run oslab/disk/ui.py`.
+
+### CPU scheduling
+
+```
+python cli.py scheduling --data data/scheduling/textbook.json
+python cli.py scheduling --data data/scheduling/textbook.json --gantt --table
+python cli.py scheduling --data data/scheduling/convoy.json --algo mlfq
+python cli.py scheduling --arrivals 0 1 2 3 --bursts 8 4 9 5 --priorities 2 3 1 4 --algo rr --quantum 2
+python cli.py scheduling --data data/scheduling/convoy.json --mlfq-quanta 2 4 fcfs --boost 10 --switch-cost 1
+python cli.py scheduling --data data/scheduling/convoy.json --plot gantt.png
+```
+
+A data file holds a `processes` list (`pid`, `arrival`, `burst`, `priority`) and optionally `quantum`, `mlfq_quanta` (use `null` for an FCFS bottom queue), `boost` and `switch_cost`. Lower priority numbers mean higher priority. With `--algo all` (the default) every algorithm runs on the same workload and the output is one comparison table: average waiting, turnaround and response time, worst wait, throughput, CPU utilization and context switches. A single algorithm prints its Gantt chart and a per-process table.
+
+Ties go to the earlier arrival, then input order, and a preemptive algorithm never preempts for an equal key. In Round Robin a process that arrives during a quantum joins the queue ahead of the preempted one. MLFQ demotes a process once it has used its queue's whole allotment, counted across preemptions; a process preempted by a new arrival goes back to the front of its queue, and the optional `boost` moves everything back to the top queue periodically to prevent starvation. `--switch-cost` adds context-switch overhead segments to every algorithm's Gantt chart. `--plot` saves a color Gantt chart of every algorithm that ran, and the Streamlit tab shows the same chart for a workload you can edit in a table.
 
 ### Page replacement
 
@@ -107,13 +122,15 @@ A shared meal counter, protected by a mutex, is updated by every thread.
 The scripts in `experiments/` print their results and save figures to `experiments/figures/`:
 
 ```
+python experiments/exp1_scheduling_compare.py
+python experiments/exp2_rr_quantum.py
 python experiments/exp3_page_faults_vs_frames.py
 python experiments/exp4_disk_compare.py
 python experiments/exp5_memory_fragmentation.py
 python experiments/exp6_banker_safety.py
 ```
 
-Experiment 5's results are discussed in `experiments/exp5_analysis.md`. Experiments 1 (scheduling comparison) and 2 (Round Robin quantum) are placeholders until the scheduling module exists.
+Results are discussed in `experiments/exp1_analysis.md` (all scheduling algorithms on the same workloads), `experiments/exp2_analysis.md` (Round Robin quantum and context-switch cost) and `experiments/exp5_analysis.md` (memory fragmentation).
 
 ## Layout
 
@@ -125,10 +142,11 @@ oslab/
   disk/             algorithms.py (fixed queue), dynamic.py (arrivals over time), plot.py, cli.py, ui.py
   banker/           banker.py, cli.py, ui.py
   sync/             dining_philosophers.py; producer_consumer.py and cli.py are stubs
-  scheduling/       stubs only
+  scheduling/       engine.py (shared loop), fcfs.py, sjf.py, priority.py, round_robin.py, mlfq.py,
+                    metrics.py, gantt.py (text), plot.py, workloads.py, cli.py, ui.py
   common/           stubs; each module currently returns its own result dict
   ui/app.py         shared Streamlit app
-data/               sample inputs, one folder per module (data/scheduling is empty)
+data/               sample inputs, one folder per module
 tests/              pytest, one file per module
 experiments/        scripts that produce the figures
 ```
