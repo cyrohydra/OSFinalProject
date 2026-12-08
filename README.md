@@ -2,7 +2,7 @@
 
 A Python simulator for the classic operating systems algorithms: page replacement, contiguous memory allocation, disk scheduling, Banker's algorithm, synchronization and CPU scheduling. Final project for Operating Systems at WCSU.
 
-Each algorithm can be run from one command line entry point (`cli.py`), and five of the modules also have interactive pages in a Streamlit app.
+Each algorithm can be run from one command line entry point (`cli.py`), and six of the modules also have interactive pages in a Streamlit app.
 
 ## Status
 
@@ -12,7 +12,7 @@ Each algorithm can be run from one command line entry point (`cli.py`), and five
 | Memory allocation | First, Best, Worst, Next Fit | yes | yes | yes | exp5 |
 | Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK | yes | yes | yes | exp4 |
 | Banker's algorithm | safety check, request granting | yes | yes | yes | exp6 |
-| Synchronization | Dining Philosophers (Producer-Consumer not started) | standalone script only | no | Dining Philosophers only | none |
+| Synchronization | Dining Philosophers (Producer-Consumer not started) | standalone script only | Dining Philosophers only | Dining Philosophers only | none |
 | CPU scheduling | FCFS, SJF (NP/P), Priority (NP/P), RR, MLFQ | yes | yes | yes | exp1, exp2 |
 
 All 160 current tests pass.
@@ -32,7 +32,7 @@ pip install -r requirements.txt  # pytest, matplotlib, streamlit
 ```
 python cli.py --help             # list the subcommands
 python cli.py <module> --help    # options for one module
-streamlit run oslab/ui/app.py    # Streamlit app with scheduling, paging, memory, disk and Banker's tabs
+streamlit run oslab/ui/app.py    # Streamlit app with scheduling, paging, memory, disk and Banker's and synchronization tabs
 python -m pytest                 # run the tests
 ```
 
