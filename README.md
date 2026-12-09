@@ -12,7 +12,7 @@ Each algorithm can be run from one command line entry point (`cli.py`), and six 
 | Memory allocation | First, Best, Worst, Next Fit | yes | yes | yes | exp5 |
 | Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK | yes | yes | yes | exp4 |
 | Banker's algorithm | safety check, request granting | yes | yes | yes | exp6 |
-| Synchronization | Dining Philosophers (Producer-Consumer not started) | yes | yes | Dining Philosophers only | none |
+| Synchronization | Dining Philosophers | yes | yes | Dining Philosophers only | none |
 | CPU scheduling | FCFS, SJF (NP/P), Priority (NP/P), RR, MLFQ | yes | yes | yes | exp1, exp2 |
 
 All 161 current tests pass.
@@ -145,10 +145,9 @@ oslab/
   memory/           allocator.py, strategies.py, fragmentation.py, cli.py, ui.py
   disk/             algorithms.py (fixed queue), dynamic.py (arrivals over time), plot.py, cli.py, ui.py
   banker/           banker.py, cli.py, ui.py
-  sync/             dining_philosophers.py, cli.py, ui.py; producer_consumer.py is not started
+  sync/             dining_philosophers.py, cli.py, ui.py
   scheduling/       engine.py (shared loop), fcfs.py, sjf.py, priority.py, round_robin.py, mlfq.py,
                     metrics.py, gantt.py (text), plot.py, workloads.py, cli.py, ui.py
-  common/           stubs; each module currently returns its own result dict
   ui/app.py         shared Streamlit app
 data/               sample inputs, one folder per module
 tests/              pytest, one file per module
