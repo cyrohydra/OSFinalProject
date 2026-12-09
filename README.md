@@ -2,7 +2,7 @@
 
 A Python simulator for the classic operating systems algorithms: page replacement, contiguous memory allocation, disk scheduling, Banker's algorithm, synchronization and CPU scheduling. Final project for Operating Systems at WCSU.
 
-Each algorithm can be run from one command line entry point (`cli.py`), and five of the modules also have interactive pages in a Streamlit app.
+Each algorithm can be run from one command line entry point (`cli.py`), and six modules also have interactive pages in a Streamlit app.
 
 ## Status
 
@@ -12,7 +12,7 @@ Each algorithm can be run from one command line entry point (`cli.py`), and five
 | Memory allocation | First, Best, Worst, Next Fit | yes | yes | yes | exp5 |
 | Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK | yes | yes | yes | exp4 |
 | Banker's algorithm | safety check, request granting | yes | yes | yes | exp6 |
-| Synchronization | Dining Philosophers (Producer-Consumer not started) | yes | no | Dining Philosophers only | none |
+| Synchronization | Dining Philosophers (Producer-Consumer not started) | yes | yes | Dining Philosophers only | none |
 | CPU scheduling | FCFS, SJF (NP/P), Priority (NP/P), RR, MLFQ | yes | yes | yes | exp1, exp2 |
 
 All 161 current tests pass.
@@ -32,7 +32,7 @@ pip install -r requirements.txt  # pytest, matplotlib, streamlit
 ```
 python cli.py --help             # list the subcommands
 python cli.py <module> --help    # options for one module
-streamlit run oslab/ui/app.py    # Streamlit app with scheduling, paging, memory, disk and Banker's tabs
+streamlit run oslab/ui/app.py    # Streamlit app with scheduling, paging, memory, disk, Banker's and synchronization tabs
 python -m pytest                 # run the tests
 ```
 
@@ -119,6 +119,7 @@ Each philosopher is a thread and each fork is a lock.
 - `fair` uses a monitor that hands out both forks together and makes a philosopher wait for any neighbour who has been hungry longer, which prevents starvation.
 
 A shared meal counter, protected by a mutex, is updated by every thread.
+The Streamlit Synchronization tab lets you choose a strategy, philosopher count and meal count, then shows each philosopher's meal total and a colored event timeline.
 
 ## Experiments
 
@@ -144,7 +145,7 @@ oslab/
   memory/           allocator.py, strategies.py, fragmentation.py, cli.py, ui.py
   disk/             algorithms.py (fixed queue), dynamic.py (arrivals over time), plot.py, cli.py, ui.py
   banker/           banker.py, cli.py, ui.py
-  sync/             dining_philosophers.py, cli.py; producer_consumer.py is not started
+  sync/             dining_philosophers.py, cli.py, ui.py; producer_consumer.py is not started
   scheduling/       engine.py (shared loop), fcfs.py, sjf.py, priority.py, round_robin.py, mlfq.py,
                     metrics.py, gantt.py (text), plot.py, workloads.py, cli.py, ui.py
   common/           stubs; each module currently returns its own result dict
