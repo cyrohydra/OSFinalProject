@@ -183,16 +183,18 @@ def timeline(events, n, width=60):
     return "\n".join(f"P{i:<3}{row}" for i, row in enumerate(rows))
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="Dining philosophers")
+def add_arguments(parser):
+    """Options shared by `python cli.py sync` and running this file directly."""
     parser.add_argument("--strategy", choices=STRATEGIES, default="fair")
     parser.add_argument("-n", type=int, default=5, help="number of philosophers")
     parser.add_argument("--meals", type=int, default=100, help="meals per philosopher")
     parser.add_argument("--timeout", type=float, default=1.0, help="seconds before declaring deadlock")
     parser.add_argument("--timeline", action="store_true", help="show the first 60 events")
-    args = parser.parse_args(argv)
+
+
+def run(args):
     if args.n < 2 or args.meals < 1 or args.timeout <= 0:
-        parser.error("need n >= 2, meals >= 1 and timeout > 0")
+        raise SystemExit("sync: need n >= 2, meals >= 1 and timeout > 0")
 
     result = dine(args.n, args.meals, args.strategy, args.timeout)
     for i, count in enumerate(result.meals):
@@ -204,6 +206,13 @@ def main(argv=None):
         print("timeline (h = hungry, E = eating, . = thinking)")
         print(timeline(result.events, args.n))
     print("DEADLOCK detected" if result.deadlocked else "finished, no deadlock")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Dining philosophers")
+    add_arguments(parser)
+    args = parser.parse_args(argv)
+    run(args)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,23 @@
+import argparse
+
 import pytest
 
+from oslab.sync.cli import register
 from oslab.sync.dining_philosophers import dine
+
+
+def test_sync_cli_hook_runs(capsys):
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers()
+    register(sub)
+
+    args = parser.parse_args(["sync", "--strategy", "ordered", "--meals", "1"])
+    args.func(args)
+
+    output = capsys.readouterr().out
+    assert "philosopher 0: 1 meals" in output
+    assert "shared meal counter: 5" in output
+    assert "finished, no deadlock" in output
 
 
 @pytest.mark.parametrize("strategy", ["ordered", "fair"])

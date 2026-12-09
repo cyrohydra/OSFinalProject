@@ -12,10 +12,10 @@ Each algorithm can be run from one command line entry point (`cli.py`), and five
 | Memory allocation | First, Best, Worst, Next Fit | yes | yes | yes | exp5 |
 | Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK | yes | yes | yes | exp4 |
 | Banker's algorithm | safety check, request granting | yes | yes | yes | exp6 |
-| Synchronization | Dining Philosophers (Producer-Consumer not started) | standalone script only | no | Dining Philosophers only | none |
+| Synchronization | Dining Philosophers (Producer-Consumer not started) | yes | no | Dining Philosophers only | none |
 | CPU scheduling | FCFS, SJF (NP/P), Priority (NP/P), RR, MLFQ | yes | yes | yes | exp1, exp2 |
 
-All 160 current tests pass.
+All 161 current tests pass.
 
 ## Setup
 
@@ -101,9 +101,12 @@ A data file holds `available`, `allocation` and `max`, and optionally a request.
 
 ### Synchronization
 
-Dining Philosophers runs as its own script for now, because `python cli.py sync` is not connected yet.
+Dining Philosophers is available through the top-level CLI or as a standalone module:
 
 ```
+python cli.py sync --strategy unsafe
+python cli.py sync --strategy ordered --meals 50
+python cli.py sync --strategy fair --timeline
 python -m oslab.sync.dining_philosophers --strategy unsafe
 python -m oslab.sync.dining_philosophers --strategy ordered --meals 50
 python -m oslab.sync.dining_philosophers --strategy fair --timeline
@@ -141,7 +144,7 @@ oslab/
   memory/           allocator.py, strategies.py, fragmentation.py, cli.py, ui.py
   disk/             algorithms.py (fixed queue), dynamic.py (arrivals over time), plot.py, cli.py, ui.py
   banker/           banker.py, cli.py, ui.py
-  sync/             dining_philosophers.py; producer_consumer.py and cli.py are stubs
+  sync/             dining_philosophers.py, cli.py; producer_consumer.py is not started
   scheduling/       engine.py (shared loop), fcfs.py, sjf.py, priority.py, round_robin.py, mlfq.py,
                     metrics.py, gantt.py (text), plot.py, workloads.py, cli.py, ui.py
   common/           stubs; each module currently returns its own result dict
